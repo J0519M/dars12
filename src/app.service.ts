@@ -1,9 +1,13 @@
 import { MailerService } from "@nestjs-modules/mailer";
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
+import { RedisService } from "./common/redis/redis.service";
 
 @Injectable()
 export class AppService {
-  constructor(private maileService: MailerService) {}
+  constructor(
+    private maileService: MailerService,
+    private redisService: RedisService
+  ) {}
   getHello(): string {
     return "Hello World!";
   }
@@ -22,4 +26,22 @@ export class AppService {
       message: "User created successfully",
     };
   }
+  async verifyOtp(payload: { code: number, email: string }) {
+    const code = await this.redisService.get(payload.email);
+
+    if (!code!) {
+      throw new BadRequestException("Invalid code");
+    }
+    else if (JSON.parse(code) != payload.code) {
+      throw new BadRequestException("Invalid code"); 
+    }
+
+    await this.redisService.del(payload.email);
+    return {
+      success: true,
+      data: {
+        accessToken: "qwertymjhnfdgsvtryjtngf",
+      }
+    };
+}
 }

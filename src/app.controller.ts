@@ -10,8 +10,13 @@ export class AppController {
     return this.appService.getHello();
   }
 
-  @Post()
+  @Post("users")
   createUser(@Body() payload: any) {
     return this.appService.createUser(payload);
+  }
+
+  @Post("verify")
+  verifyOtp(@Body() payload: {code : number, email: string}) {
+    return this.appService.verifyOtp(payload);
   }
 }
